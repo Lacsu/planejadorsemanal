@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SysOps & Sankhya Hub | Organizador do Analista</title>
+  
+  <!-- Fontes: Inter, Plus Jakarta Sans e JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Ícones Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#050506',
+              900: '#09090B',
+              850: '#0F0F11',
+              800: '#16161A',
+              750: '#1E1E24',
+            },
+            cyber: {
+              cyan: '#E4E4E7',
+              blue: '#D4D4D8',
+              indigo: '#A1A1AA',
+              emerald: '#22C55E',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Scrollbar True Dark Neutro */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272A;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3F3F46;
+    }
+
+    /* Esconder scrollbar horizontal nas abas mantendo scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Checkbox customizado Dark Neutro */
+    .custom-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #3F3F46;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background-color: #09090B;
+      flex-shrink: 0;
+    }
+    .custom-checkbox:hover {
+      border-color: #A1A1AA;
+    }
+    .custom-checkbox:checked {
+      background-color: #F4F4F5;
+      border-color: #F4F4F5;
+    }
+    .custom-checkbox:checked::after {
+      content: '';
+      width: 5px;
+      height: 10px;
+      border: solid #09090B;
+      border-width: 0 2.5px 2.5px 0;
+      transform: rotate(45deg);
+      margin-bottom: 2px;
+    }
+
+    /* Ajuste do ícone de calendário do input date no Dark Neutro */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-[#09090B] text-zinc-200 font-sans antialiased selection:bg-zinc-200 selection:text-zinc-950">
+
+  <!-- Toast de Notificação -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal de Confirmação Customizado -->
+  <div id="confirm-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-[#16161A] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-zinc-800 transform transition-all">
+      <div class="flex items-center gap-3 text-zinc-100 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-zinc-300"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold text-white">Confirmar ação</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-zinc-400 mb-6 leading-relaxed">Tem certeza que deseja continuar?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 hover:bg-zinc-800 transition cursor-pointer">Cancelar</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-zinc-950 hover:bg-zinc-200 transition cursor-pointer">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layout Principal -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Header Mobile -->
+    <header class="lg:hidden bg-[#0F0F11] border-b border-zinc-800/90 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" class="p-2 rounded-xl text-zinc-300 hover:bg-zinc-800 transition" aria-label="Abrir menu">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-white"></span>
+          <span class="font-display font-extrabold text-white tracking-tight text-base">SYS<span class="text-zinc-400">OPS</span> HUB</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 bg-[#16161A] px-3 py-1 rounded-full border border-zinc-800">
+        <span class="text-xs">🔥</span>
+        <span id="mobile-streak" class="text-xs font-bold text-zinc-200">16d sem incidentes</span>
+      </div>
+    </header>
+
+    <!-- Backdrop Mobile Sidebar -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR ESQUERDA -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-[#0F0F11] border-r border-zinc-800/90 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+      
+      <div class="p-5 overflow-y-auto flex-1">
+        <!-- Botão fechar mobile -->
+        <div class="flex justify-between items-center lg:hidden mb-3">
+          <span class="text-xs font-mono text-zinc-500 uppercase">Navegação</span>
+          <button id="close-sidebar-btn" class="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Perfil do Analista -->
+        <div class="flex flex-col items-center text-center mb-5">
+          <div class="relative mb-3">
+            <div class="w-16 h-16 rounded-2xl p-0.5 bg-gradient-to-tr from-zinc-700 via-zinc-500 to-zinc-200">
+              <div class="w-full h-full bg-[#16161A] rounded-[14px] flex items-center justify-center text-zinc-100">
+                <i data-lucide="terminal" class="w-8 h-8"></i>
+              </div>
+            </div>
+            <span class="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-[#0F0F11] rounded-full" title="Sistemas Operacionais"></span>
+          </div>
+
+          <h2 id="greeting-text" class="font-bold text-white text-base tracking-tight">Boa tarde, Analista</h2>
+          <span class="text-[11px] font-mono text-zinc-400 mt-0.5">Sankhya • SQL • Bitrix24</span>
+          
+          <!-- Streak / Uptime -->
+          <button onclick="incrementStreak()" title="Clique para registrar +1 dia produtivo / sem incidentes críticos!" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#16161A] hover:bg-[#1E1E24] border border-zinc-800 transition cursor-pointer">
+            <span class="text-xs leading-none">🔥</span>
+            <span id="streak-count" class="text-xs font-bold text-zinc-200">0 dias uptime</span>
+          </button>
+
+          <!-- Frase motivacional tech -->
+          <p class="mt-3 text-[11px] italic text-zinc-500 leading-relaxed px-2">
+            "Código limpo, query indexada e chamado resolvido na raiz."
+          </p>
+        </div>
+
+        <!-- Busca Rápida de Página -->
+        <div class="relative mb-4">
+          <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input 
+            type="text" 
+            id="sidebar-search" 
+            placeholder="Buscar módulo..." 
+            class="w-full bg-[#09090B] hover:bg-[#0c0c0f] focus:bg-[#09090B] text-xs text-zinc-200 placeholder-zinc-500 pl-9 pr-3 py-2.5 rounded-xl border border-zinc-800 focus:border-zinc-500 focus:outline-none transition"
+          />
+        </div>
+
+        <!-- Menu de Navegação Vertical -->
+        <nav id="sidebar-nav" class="space-y-1">
+          <!-- Renderizado via JS -->
+        </nav>
+      </div>
+
+      <!-- Rodapé da Sidebar -->
+      <div class="p-4 border-t border-zinc-800/90 bg-[#09090B]/70">
+        <div class="flex items-center justify-between text-xs text-zinc-400 mb-2">
+          <span>Sprint & Demandas</span>
+          <span id="global-progress-text" class="font-mono font-bold text-zinc-100">0%</span>
+        </div>
+        <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden mb-3">
+          <div id="global-progress-bar" class="h-full bg-zinc-100 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="exportBackupJSON()" class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-white hover:bg-zinc-800/80 transition cursor-pointer" title="Exportar backup JSON">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Backup</span>
+          </button>
+          <button onclick="confirmResetData()" class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer" title="Restaurar dados padrão">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Resetar</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 xl:px-10 max-w-[1550px] mx-auto w-full">
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: CHECKLIST DE DEMANDAS & SISTEMAS                  -->
+      <!-- ========================================================= -->
+      <section id="view-conteudos" class="app-view space-y-6">
+        
+        <!-- Cabeçalho -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <div class="inline-flex items-center gap-2 text-[11px] font-mono text-zinc-400 uppercase tracking-wider mb-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>Backlog Técnico & Pessoal</span>
+            </div>
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight uppercase">
+              CHECKLIST DE DEMANDAS & SISTEMAS
+            </h1>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+              Gerencie chamados, regras do Sankhya, tuning SQL, automações Bitrix24 e suas metas pessoais.
+            </p>
+          </div>
+        </div>
+
+        <!-- Abas Horizontais de Sistemas / Áreas (Pílulas) -->
+        <div id="subject-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Pílulas renderizadas via JS -->
+        </div>
+
+        <!-- Grid dos 4 Cards de Métricas -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          
+          <!-- Card 1: Progresso da Área -->
+          <div class="bg-[#16161A] rounded-2xl p-5 border border-zinc-800/90 flex flex-col justify-between">
+            <div>
+              <span id="metric-subject-name" class="text-xs font-semibold text-zinc-400">ERP Sankhya</span>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span id="metric-subject-percent" class="text-3xl font-extrabold text-white font-mono">0%</span>
+                <span class="text-xs font-medium text-zinc-400">concluído</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-[#09090B] rounded-full overflow-hidden mt-4 border border-zinc-800">
+              <div id="metric-subject-bar" class="h-full bg-white rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Card 2: Concluídas / Total -->
+          <div class="bg-[#16161A] rounded-2xl p-5 border border-zinc-800/90 flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-semibold text-zinc-400">Entregues / total</span>
+              <div class="mt-1 flex items-baseline gap-1.5 font-mono">
+                <span id="metric-done-count" class="text-3xl font-extrabold text-white">0</span>
+                <span class="text-xl font-bold text-zinc-600">/</span>
+                <span id="metric-total-count" class="text-2xl font-extrabold text-zinc-300">0</span>
+              </div>
+            </div>
+            <p id="metric-remaining-text" class="text-xs text-zinc-400 mt-3 font-medium">faltam 0 demandas</p>
+          </div>
+
+          <!-- Card 3: Pendências por Prioridade -->
+          <div class="bg-[#16161A] rounded-2xl p-5 border border-zinc-800/90 flex flex-col justify-between">
+            <span class="text-xs font-semibold text-zinc-400">Pendências por prioridade</span>
+            <div class="flex items-center gap-4 my-auto pt-2 font-mono">
+              <div class="flex items-center gap-1.5" title="Prioridade Crítica / Alta Pendente">
+                <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+                <span id="prio-high-count" class="text-base font-bold text-white">0</span>
+              </div>
+              <span class="text-zinc-700">•</span>
+              <div class="flex items-center gap-1.5" title="Prioridade Média Pendente">
+                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+                <span id="prio-med-count" class="text-base font-bold text-white">0</span>
+              </div>
+              <span class="text-zinc-700">•</span>
+              <div class="flex items-center gap-1.5" title="Prioridade Baixa Pendente">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+                <span id="prio-low-count" class="text-base font-bold text-white">0</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-zinc-500 mt-2">Crítica/Alta • Média • Baixa</p>
+          </div>
+
+          <!-- Card 4: Nova Demanda na Área -->
+          <div class="bg-[#16161A] rounded-2xl p-5 border border-zinc-800/90 flex flex-col justify-between">
+            <label id="new-topic-label" for="new-subtopic-input" class="text-xs font-semibold text-zinc-300">
+              Nova demanda em ERP Sankhya
+            </label>
+            <form id="add-subtopic-form" class="mt-2.5 flex items-center gap-2">
+              <div class="relative flex-1">
+                <input 
+                  type="text" 
+                  id="new-subtopic-input" 
+                  placeholder="Ex: Chamado #4902..." 
+                  required
+                  class="w-full bg-[#09090B] hover:bg-[#0c0c0f] focus:bg-[#09090B] text-sm text-white placeholder-zinc-500 px-3.5 py-2.5 rounded-xl border border-zinc-800 focus:border-zinc-500 focus:outline-none transition"
+                />
+              </div>
+              <button 
+                type="submit" 
+                title="Adicionar demanda"
+                class="w-10 h-10 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 flex items-center justify-center shrink-0 transition active:scale-95 cursor-pointer"
+              >
+                <i data-lucide="plus" class="w-5 h-5 stroke-[2.5]"></i>
+              </button>
+            </form>
+            <div class="mt-2 flex items-center justify-between">
+              <select id="target-topic-select" class="text-[11px] text-zinc-400 bg-transparent focus:outline-none cursor-pointer truncate max-w-[180px]">
+                <!-- Preenchido via JS -->
+              </select>
+              <button type="button" onclick="promptNewMainTopic()" class="text-[11px] font-semibold text-zinc-200 hover:text-white hover:underline cursor-pointer">
+                + Novo módulo
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Barra de Filtros -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+            <input 
+              type="text" 
+              id="topic-search-input" 
+              placeholder="Buscar demanda, tabela SQL ou nº do chamado..." 
+              class="w-full bg-[#16161A] hover:bg-[#1E1E24] focus:bg-[#16161A] text-sm text-white placeholder-zinc-500 pl-10 pr-4 py-2.5 rounded-xl border border-zinc-800/90 focus:border-zinc-500 focus:outline-none transition"
+            />
+          </div>
+          <div>
+            <select 
+              id="topic-filter-select" 
+              class="w-full bg-[#16161A] hover:bg-[#1E1E24] focus:bg-[#16161A] text-sm text-zinc-200 px-4 py-2.5 rounded-xl border border-zinc-800/90 focus:border-zinc-500 focus:outline-none transition cursor-pointer"
+            >
+              <option value="all">Todas as demandas</option>
+              <option value="pending">Pendentes</option>
+              <option value="completed">Concluídas</option>
+              <option value="today">Agendadas para Hoje</option>
+              <option value="high">Prioridade Crítica / Alta (🔴)</option>
+              <option value="medium">Prioridade Média (🟡)</option>
+              <option value="low">Prioridade Baixa (🟢)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Lista em Acordeão de Módulos e Demandas -->
+        <div id="accordion-container" class="bg-[#16161A] rounded-2xl border border-zinc-800/90 divide-y divide-zinc-800/80 overflow-hidden">
+          <!-- Renderizado via JS -->
+        </div>
+
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: VISÃO GERAL (PAINEL EXECUTIVO DO ANALISTA)        -->
+      <!-- ========================================================= -->
+      <section id="view-painel" class="app-view hidden space-y-6">
+        <div>
+          <span class="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">Telemetria & Status</span>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight uppercase">
+            VISÃO GERAL DE OPERAÇÕES
+          </h1>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+            Acompanhamento consolidado de entregas por sistema, chamados críticos e tempo de foco.
+          </p>
+        </div>
+
+        <!-- KPIs Gerais -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="dashboard-kpis">
+          <!-- Preenchido via JS -->
+        </div>
+
+        <!-- Progresso por Área -->
+        <div class="bg-[#16161A] rounded-2xl p-6 border border-zinc-800/90">
+          <h2 class="font-bold text-white text-base mb-4 flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 text-zinc-300"></i>
+            <span>Status por Sistema & Área</span>
+          </h2>
+          <div id="dashboard-subjects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: ROTINA DIÁRIA (HOJE)                              -->
+      <!-- ========================================================= -->
+      <section id="view-hoje" class="app-view hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">Operação Diária</span>
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight uppercase">
+              ROTINA DIÁRIA DO ANALISTA
+            </h1>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+              Checklist operacional recorrente, triagem de chamados e prioridades críticas do dia.
+            </p>
+          </div>
+          <span id="today-date-badge" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#16161A] text-zinc-200 font-mono font-semibold text-xs border border-zinc-800 self-start">
+            <i data-lucide="calendar" class="w-4 h-4 text-zinc-400"></i>
+            <span>Hoje</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Coluna 1-2: Checklist Diário + Bloco de Notas -->
+          <div class="lg:col-span-2 space-y-6">
+            <div class="bg-[#16161A] rounded-2xl p-6 border border-zinc-800/90">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-bold text-white text-base flex items-center gap-2">
+                  <i data-lucide="check-square" class="w-5 h-5 text-zinc-300"></i>
+                  <span>Checklist Operacional & Tarefas do Dia</span>
+                </h2>
+                <button onclick="resetDailyChecklist()" class="text-[11px] font-mono text-zinc-400 hover:text-white transition cursor-pointer">
+                  Desmarcar rotinas
+                </button>
+              </div>
+              <form id="daily-task-form" class="flex gap-2 mb-4">
+                <input type="text" id="daily-task-input" placeholder="Adicionar tarefa rápida para hoje (ex: Validar job de integração NFe)..." required class="flex-1 bg-[#09090B] border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500">
+                <button type="submit" class="px-5 py-2.5 bg-white text-zinc-950 rounded-xl text-sm font-bold hover:bg-zinc-200 transition cursor-pointer">Adicionar</button>
+              </form>
+              <ul id="daily-tasks-list" class="space-y-2">
+                <!-- Renderizado via JS -->
+              </ul>
+            </div>
+
+            <!-- Bloco de Anotações Rápidas (Scratchpad) -->
+            <div class="bg-[#16161A] rounded-2xl p-6 border border-zinc-800/90">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-white text-base flex items-center gap-2">
+                  <i data-lucide="file-text" class="w-5 h-5 text-zinc-300"></i>
+                  <span>Scratchpad / Rascunho Rápido (IDs, Logs, Daily)</span>
+                </h2>
+                <span class="text-[11px] font-mono text-emerald-400">Salvo automaticamente</span>
+              </div>
+              <textarea 
+                id="daily-scratchpad" 
+                rows="5" 
+                placeholder="Anote aqui nº de chamados, NUNOTA do Sankhya, IDs de negócio do Bitrix ou pontos para falar na Daily..."
+                class="w-full bg-[#09090B] border border-zinc-800 rounded-xl p-4 text-xs sm:text-sm font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-zinc-500 transition leading-relaxed"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Coluna 3: Fila Prioritária do Backlog -->
+          <div class="bg-[#16161A] rounded-2xl p-6 border border-zinc-800/90 self-start">
+            <h2 class="font-bold text-white text-base mb-4 flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+              <span>Fila Crítica / Hoje</span>
+            </h2>
+            <div id="today-priority-subtopics" class="divide-y divide-zinc-800/80">
+              <!-- Renderizado via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: PLANEJAMENTO SEMANAL (SPRINT / AGENDA)            -->
+      <!-- ========================================================= -->
+      <section id="view-semanal" class="app-view hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">Sprint Semanal</span>
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight uppercase">
+              PLANEJAMENTO SEMANAL
+            </h1>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+              Distribua entregas, manutenções programadas de banco, implantações Sankhya e compromissos pessoais na semana.
+            </p>
+          </div>
+          <button onclick="clearCompletedWeekly()" class="px-4 py-2 rounded-xl bg-[#16161A] hover:bg-[#1E1E24] text-xs font-semibold text-zinc-300 border border-zinc-800 transition self-start cursor-pointer">
+            Limpar concluídas da semana
+          </button>
+        </div>
+
+        <!-- Grid dos Dias da Semana -->
+        <div id="weekly-board" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <!-- Renderizado via JS -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 5: CRONÔMETRO DE FOCO (POMODORO)                     -->
+      <!-- ========================================================= -->
+      <section id="view-cronometro" class="app-view hidden space-y-6">
+        <div>
+          <span class="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">Deep Work</span>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight uppercase">
+            TIMER DE FOCO & TUNING
+          </h1>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+            Isole distrações do chat/chamados para resolver regras complexas de negócio ou queries SQL.
+          </p>
+        </div>
+
+        <div class="max-w-xl mx-auto bg-[#16161A] rounded-3xl p-8 border border-zinc-800/90 text-center">
+          <!-- Modos -->
+          <div class="inline-flex p-1 bg-[#09090B] rounded-2xl mb-8 border border-zinc-800">
+            <button onclick="setTimerMode('focus')" id="btn-mode-focus" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-zinc-950 transition cursor-pointer">Deep Work (25m)</button>
+            <button onclick="setTimerMode('short')" id="btn-mode-short" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition cursor-pointer">Café (5m)</button>
+            <button onclick="setTimerMode('long')" id="btn-mode-long" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition cursor-pointer">Descanso (15m)</button>
+          </div>
+
+          <!-- Display do Tempo -->
+          <div class="my-4">
+            <div id="timer-display" class="font-mono font-extrabold text-6xl sm:text-7xl text-white tracking-tight tabular-nums">
+              25:00
+            </div>
+            <p id="timer-status-label" class="text-xs font-mono text-zinc-400 mt-3 uppercase tracking-widest">Pronto para iniciar</p>
+          </div>
+
+          <!-- Controles -->
+          <div class="flex items-center justify-center gap-3 mt-8">
+            <button id="timer-toggle-btn" onclick="toggleTimer()" class="px-8 py-3.5 rounded-2xl bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-sm flex items-center gap-2 transition active:scale-95 cursor-pointer">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>Iniciar Foco</span>
+            </button>
+            <button onclick="resetTimer()" class="p-3.5 rounded-2xl bg-[#09090B] hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition cursor-pointer" title="Reiniciar">
+              <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <!-- Sessões concluídas -->
+          <div class="mt-8 pt-6 border-t border-zinc-800/90 flex items-center justify-center gap-6 text-xs text-zinc-400 font-mono">
+            <div>Ciclos concluídos: <strong id="pomodoro-cycles" class="text-white font-extrabold">0</strong></div>
+            <div>Tempo focado: <strong id="pomodoro-minutes" class="text-emerald-400 font-extrabold">0 min</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 6: BASE DE SCRIPTS & QUERIES (SQL / SANKHYA / BITRIX)-->
+      <!-- ========================================================= -->
+      <section id="view-scripts" class="app-view hidden space-y-6">
+        <div>
+          <span class="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">Knowledge Base</span>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight uppercase">
+            BASE DE SCRIPTS & QUERIES SQL
+          </h1>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+            Seu cofre pessoal de consultas do Sankhya (TGFCAB, TGFITE, TSIUSU), triggers e payloads REST do Bitrix24.
+          </p>
+        </div>
+
+        <!-- Formulário de Novo Snippet -->
+        <div class="bg-[#16161A] rounded-2xl p-6 border border-zinc-800/90">
+          <form id="script-form" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" id="script-title" placeholder="Título (ex: Consultar pedidos pendentes Sankhya)" required class="sm:col-span-2 bg-[#09090B] border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500">
+              <select id="script-tag" class="bg-[#09090B] border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-200 focus:outline-none focus:border-zinc-500 cursor-pointer">
+                <option value="Oracle / Sankhya">Oracle / Sankhya</option>
+                <option value="SQL Server">SQL Server</option>
+                <option value="Bitrix24 API / JSON">Bitrix24 API / JSON</option>
+                <option value="Java / Evento Sankhya">Java / Evento Sankhya</option>
+              </select>
+            </div>
+            <textarea id="script-code" rows="4" placeholder="Cole aqui sua query SQL, expressão ou JSON..." required class="w-full bg-[#09090B] border border-zinc-800 rounded-xl p-4 text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-zinc-500"></textarea>
+            <div class="flex justify-end">
+              <button type="submit" class="px-5 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 rounded-xl text-xs font-bold transition cursor-pointer">
+                Salvar Snippet
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Lista de Snippets -->
+        <div id="scripts-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Renderizado via JS -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 7: INCIDENTES & POST-MORTEM / METAS PESSOAIS         -->
+      <!-- ========================================================= -->
+      <section id="view-extras" class="app-view hidden space-y-6">
+        <div>
+          <span id="extra-view-badge" class="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">Registro Técnico</span>
+          <h1 id="extra-view-title" class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight uppercase">
+            INCIDENTES & POST-MORTEM
+          </h1>
+          <p id="extra-view-subtitle" class="text-xs sm:text-sm text-zinc-400 mt-1">
+            Documente erros críticos, causa raiz e a solução aplicada para evitar recorrência.
+          </p>
+        </div>
+
+        <div class="bg-[#16161A] rounded-2xl p-6 border border-zinc-800/90">
+          <form id="extra-note-form" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6">
+            <input type="text" id="extra-note-title" placeholder="Problema / Meta..." required class="sm:col-span-2 bg-[#09090B] border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500">
+            <input type="text" id="extra-note-solution" placeholder="Causa raiz / Solução ou Status..." required class="bg-[#09090B] border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500">
+            <div class="flex gap-2">
+              <input type="text" id="extra-note-tag" placeholder="Sistema/Área" required class="w-full bg-[#09090B] border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500">
+              <button type="submit" class="px-4 py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 rounded-xl text-sm font-bold transition shrink-0 cursor-pointer">Salvar</button>
+            </div>
+          </form>
+
+          <div id="extra-notes-list" class="divide-y divide-zinc-800/80">
+            <!-- Renderizado via JS -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ESTRUTURA INICIAL VAZIA (SEM DADOS PRÉ-CADASTRADOS)
+    // =========================================================================
+    const TODAY_STR = new Date().toISOString().split('T')[0];
+
+    const DEFAULT_DATA = {
+      streak: 0,
+      activePage: 'conteudos',
+      activeSubjectId: 'sankhya',
+      scratchpad: '',
+      dailyTasks: [],
+      weeklyPlan: {
+        segunda: [],
+        terca: [],
+        quarta: [],
+        quinta: [],
+        sexta: [],
+        fimdesemana: []
+      },
+      scripts: [],
+      extraRecords: {
+        incidentes: [],
+        metas: []
+      },
+      pomodoro: {
+        cycles: 0,
+        minutes: 0
+      },
+      subjects: [
+        {
+          id: 'sankhya',
+          name: 'ERP Sankhya',
+          topics: []
+        },
+        {
+          id: 'bancodedados',
+          name: 'Banco de Dados',
+          topics: []
+        },
+        {
+          id: 'bitrix',
+          name: 'Bitrix24',
+          topics: []
+        },
+        {
+          id: 'chamados',
+          name: 'Chamados & Suporte',
+          topics: []
+        },
+        {
+          id: 'pessoal',
+          name: 'Pessoal & Carreira',
+          topics: []
+        }
+      ]
+    };
+
+    const NAV_ITEMS = [
+      { id: 'painel', label: 'Visão Geral', icon: 'layout-grid' },
+      { id: 'hoje', label: 'Rotina Diária (Hoje)', icon: 'calendar-check' },
+      { id: 'semanal', label: 'Planejamento Semanal', icon: 'columns-3' },
+      { id: 'conteudos', label: 'Checklist & Demandas', icon: 'check-circle-2' },
+      { id: 'cronometro', label: 'Timer / Deep Work', icon: 'timer' },
+      { id: 'scripts', label: 'Scripts & Queries SQL', icon: 'database' },
+      { id: 'incidentes', label: 'Incidentes & Post-Mortem', icon: 'shield-alert' },
+      { id: 'metas', label: 'Metas & Pessoal', icon: 'target' }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO E PERSISTÊNCIA (LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = 'sysops_sankhya_hub_v1';
+    let appState = loadState();
+
+    function createDefaultState() {
+      // Gera uma cópia profunda limpa e atualizada do estado padrão
+      const freshState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      const today = new Date().toISOString().split('T')[0];
+
+      freshState.subjects.forEach(subj => {
+        subj.topics.forEach(topic => {
+          topic.subtopics.forEach((sub, index) => {
+            if (index === 0 || sub.date === TODAY_STR) {
+              sub.date = today;
+            }
+          });
+        });
+      });
+
+      return freshState;
+    }
+
+    function loadState() {
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            ...createDefaultState(),
+            ...parsed,
+            weeklyPlan: {
+              ...createDefaultState().weeklyPlan,
+              ...(parsed.weeklyPlan || {})
+            },
+            extraRecords: {
+              ...createDefaultState().extraRecords,
+              ...(parsed.extraRecords || {})
+            },
+            pomodoro: {
+              ...createDefaultState().pomodoro,
+              ...(parsed.pomodoro || {})
+            },
+            subjects: Array.isArray(parsed.subjects) && parsed.subjects.length > 0
+              ? parsed.subjects
+              : createDefaultState().subjects
+          };
+        }
+      } catch (e) {
+        console.error('Erro ao ler localStorage:', e);
+      }
+      return createDefaultState();
+    }
+
+    function saveState() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Erro ao salvar localStorage:', e);
+      }
+    }
+
+    function clearAllPersistedStorage() {
+      // Remove chaves conhecidas e varre storages em caso de variações/sandbox
+      const knownKeys = [
+        STORAGE_KEY,
+        'sysops_sankhya_hub_v1',
+        'checklist_estudos_v1'
+      ];
+
+      knownKeys.forEach(key => {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (err) {
+          console.warn('Falha ao remover chave do localStorage:', key, err);
+        }
+        try {
+          window.sessionStorage.removeItem(key);
+        } catch (err) {
+          console.warn('Falha ao remover chave do sessionStorage:', key, err);
+        }
+      });
+
+      try {
+        const localKeys = Object.keys(window.localStorage);
+        localKeys.forEach(key => {
+          if (key.includes('sysops') || key.includes('sankhya') || key.includes('hub')) {
+            window.localStorage.removeItem(key);
+          }
+        });
+      } catch (err) {
+        console.warn('Falha ao varrer localStorage:', err);
+      }
+
+      try {
+        const sessionKeys = Object.keys(window.sessionStorage);
+        sessionKeys.forEach(key => {
+          if (key.includes('sysops') || key.includes('sankhya') || key.includes('hub')) {
+            window.sessionStorage.removeItem(key);
+          }
+        });
+      } catch (err) {
+        console.warn('Falha ao varrer sessionStorage:', err);
+      }
+    }
+
+    function performFullReset() {
+      try {
+        // Interrompe qualquer contagem ativa do cronômetro antes de zerar
+        if (typeof pauseTimer === 'function') {
+          pauseTimer();
+        }
+        timerMode = 'focus';
+        secondsRemaining = TIMER_MODES.focus;
+
+        // Limpa filtros ativos na interface
+        const sidebarSearch = document.getElementById('sidebar-search');
+        const topicSearch = document.getElementById('topic-search-input');
+        const topicFilter = document.getElementById('topic-filter-select');
+        const newSubtopicInput = document.getElementById('new-subtopic-input');
+
+        if (sidebarSearch) sidebarSearch.value = '';
+        if (topicSearch) topicSearch.value = '';
+        if (topicFilter) topicFilter.value = 'all';
+        if (newSubtopicInput) newSubtopicInput.value = '';
+
+        // Apaga dados persistidos e recria o estado inicial em memória
+        clearAllPersistedStorage();
+        appState = createDefaultState();
+        saveState();
+
+        // Sincroniza o botão de modo do timer e re-renderiza a tela atual
+        ['focus', 'short', 'long'].forEach(m => {
+          const btn = document.getElementById(`btn-mode-${m}`);
+          if (btn) {
+            btn.className = m === 'focus'
+              ? 'px-4 py-2 rounded-xl text-xs font-bold bg-white text-zinc-950 transition cursor-pointer'
+              : 'px-4 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition cursor-pointer';
+          }
+        });
+
+        const statusLabel = document.getElementById('timer-status-label');
+        if (statusLabel) {
+          statusLabel.textContent = 'Pronto para iniciar';
+        }
+
+        navigateTo(appState.activePage || 'conteudos');
+        showToast('Todos os dados foram resetados com sucesso!', 'success');
+      } catch (error) {
+        console.error('Erro ao executar reset completo:', error);
+        showToast('Erro ao resetar os dados. Tente novamente.', 'warning');
+      }
+    }
+
+    // =========================================================================
+    // 3. UTILITÁRIOS VISUAIS (TOAST, MODAL, SAUDAÇÃO, BACKUP)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-zinc-100 text-zinc-950 font-bold border border-zinc-300',
+        info: 'bg-[#1E1E24] text-zinc-100 font-semibold border border-zinc-700',
+        warning: 'bg-zinc-900 text-amber-400 font-semibold border border-amber-500/40'
+      };
+      toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-xl text-xs flex items-center gap-2 pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    function showConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('confirm-cancel-btn').onclick = close;
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        close();
+        onConfirm();
+      };
+    }
+
+    function updateDynamicGreeting() {
+      const hour = new Date().getHours();
+      let greeting = 'Boa noite';
+      if (hour >= 5 && hour < 12) greeting = 'Bom dia';
+      else if (hour >= 12 && hour < 18) greeting = 'Boa tarde';
+      document.getElementById('greeting-text').textContent = `${greeting}, Analista`;
+
+      const formattedDate = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+      const badge = document.getElementById('today-date-badge');
+      if (badge) {
+        badge.querySelector('span').textContent = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
+      }
+    }
+
+    function exportBackupJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute("href", dataStr);
+      dlAnchor.setAttribute("download", `backup-sysops-${TODAY_STR}.json`);
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+      showToast('Backup JSON exportado!', 'success');
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('Copiado para a área de transferência!', 'success');
+    }
+
+    // =========================================================================
+    // 4. MÉTRICAS E CÁLCULOS
+    // =========================================================================
+    function getSubjectStats(subject) {
+      let total = 0, done = 0, pendingHigh = 0, pendingMed = 0, pendingLow = 0;
+
+      subject.topics.forEach(topic => {
+        topic.subtopics.forEach(sub => {
+          total++;
+          if (sub.done) {
+            done++;
+          } else {
+            if (sub.priority === 'high') pendingHigh++;
+            else if (sub.priority === 'medium') pendingMed++;
+            else pendingLow++;
+          }
+        });
+      });
+
+      const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+      return { total, done, remaining: total - done, percent, pendingHigh, pendingMed, pendingLow };
+    }
+
+    function getGlobalStats() {
+      let total = 0, done = 0;
+      appState.subjects.forEach(subj => {
+        const s = getSubjectStats(subj);
+        total += s.total;
+        done += s.done;
+      });
+      const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+      return { total, done, percent };
+    }
+
+    // =========================================================================
+    // 5. SIDEBAR & NAVEGAÇÃO
+    // =========================================================================
+    function renderSidebar(filterText = '') {
+      const navContainer = document.getElementById('sidebar-nav');
+      const query = filterText.toLowerCase().trim();
+      const filteredItems = NAV_ITEMS.filter(item => item.label.toLowerCase().includes(query));
+
+      navContainer.innerHTML = filteredItems.map(item => {
+        const isActive = appState.activePage === item.id;
+        return `
+          <button 
+            onclick="navigateTo('${item.id}')"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+              isActive 
+                ? 'bg-[#1E1E24] text-white border border-zinc-700/80' 
+                : 'text-zinc-400 hover:bg-[#16161A] hover:text-zinc-200 border border-transparent'
+            }"
+          >
+            <i data-lucide="${item.icon}" class="w-4 h-4 ${isActive ? 'text-white' : 'text-zinc-500'}"></i>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('streak-count').textContent = `${appState.streak} dias uptime`;
+      document.getElementById('mobile-streak').textContent = `${appState.streak}d uptime`;
+
+      const globalStats = getGlobalStats();
+      document.getElementById('global-progress-text').textContent = `${globalStats.percent}%`;
+      document.getElementById('global-progress-bar').style.width = `${globalStats.percent}%`;
+
+      lucide.createIcons();
+    }
+
+    function navigateTo(pageId) {
+      appState.activePage = pageId;
+      saveState();
+
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.add('hidden');
+      document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+
+      if (pageId === 'conteudos') {
+        document.getElementById('view-conteudos').classList.remove('hidden');
+        renderChecklistPage();
+      } else if (pageId === 'painel') {
+        document.getElementById('view-painel').classList.remove('hidden');
+        renderDashboardView();
+      } else if (pageId === 'hoje') {
+        document.getElementById('view-hoje').classList.remove('hidden');
+        renderTodayView();
+      } else if (pageId === 'semanal') {
+        document.getElementById('view-semanal').classList.remove('hidden');
+        renderWeeklyView();
+      } else if (pageId === 'cronometro') {
+        document.getElementById('view-cronometro').classList.remove('hidden');
+        updateTimerUI();
+      } else if (pageId === 'scripts') {
+        document.getElementById('view-scripts').classList.remove('hidden');
+        renderScriptsView();
+      } else {
+        document.getElementById('view-extras').classList.remove('hidden');
+        renderExtraView(pageId);
+      }
+
+      renderSidebar(document.getElementById('sidebar-search').value);
+    }
+
+    function incrementStreak() {
+      appState.streak += 1;
+      saveState();
+      renderSidebar();
+      showToast(`🔥 Uptime atualizado: ${appState.streak} dias sem incidentes críticos!`, 'success');
+    }
+
+    function confirmResetData() {
+      showConfirmModal(
+        'Resetar ambiente de trabalho?',
+        'Isso apagará suas alterações atuais e restaurará as demandas, rotinas, scripts, metas e timer para o estado padrão.',
+        () => {
+          performFullReset();
+        }
+      );
+    }
+
+    // =========================================================================
+    // 4. MÉTRICAS E CÁLCULOS
+    // =========================================================================
+    // 6. CHECKLIST DE DEMANDAS & SISTEMAS
+    // =========================================================================
+    function renderChecklistPage() {
+      const currentSubject = appState.subjects.find(s => s.id === appState.activeSubjectId) || appState.subjects[0];
+      appState.activeSubjectId = currentSubject.id;
+
+      const pillsContainer = document.getElementById('subject-pills');
+      pillsContainer.innerHTML = appState.subjects.map(subj => {
+        const stats = getSubjectStats(subj);
+        const isActive = subj.id === currentSubject.id;
+        return `
+          <button 
+            onclick="selectSubject('${subj.id}')"
+            class="shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition border cursor-pointer ${
+              isActive 
+                ? 'bg-white text-zinc-950 border-white font-bold' 
+                : 'bg-[#16161A] text-zinc-300 border-zinc-800 hover:border-zinc-600 hover:text-white'
+            }"
+          >
+            ${subj.name} • ${stats.percent}%
+          </button>
+        `;
+      }).join('');
+
+      const stats = getSubjectStats(currentSubject);
+      document.getElementById('metric-subject-name').textContent = currentSubject.name;
+      document.getElementById('metric-subject-percent').textContent = `${stats.percent}%`;
+      document.getElementById('metric-subject-bar').style.width = `${stats.percent}%`;
+
+      document.getElementById('metric-done-count').textContent = stats.done;
+      document.getElementById('metric-total-count').textContent = stats.total;
+      document.getElementById('metric-remaining-text').textContent = `faltam ${stats.remaining} demandas`;
+
+      document.getElementById('prio-high-count').textContent = stats.pendingHigh;
+      document.getElementById('prio-med-count').textContent = stats.pendingMed;
+      document.getElementById('prio-low-count').textContent = stats.pendingLow;
+
+      document.getElementById('new-topic-label').textContent = `Nova demanda em ${currentSubject.name}`;
+
+      const targetSelect = document.getElementById('target-topic-select');
+      targetSelect.innerHTML = currentSubject.topics.length > 0
+        ? currentSubject.topics.map(t => `<option value="${t.id}" class="bg-[#16161A]">Em: ${t.title}</option>`).join('')
+        : `<option value="" class="bg-[#16161A]">Crie um módulo primeiro (+ Novo módulo)</option>`;
+
+      renderAccordion(currentSubject);
+    }
+
+    function selectSubject(subjectId) {
+      appState.activeSubjectId = subjectId;
+      saveState();
+      renderChecklistPage();
+    }
+
+    function renderAccordion(subject) {
+      const container = document.getElementById('accordion-container');
+      const searchQuery = document.getElementById('topic-search-input').value.toLowerCase().trim();
+      const filterValue = document.getElementById('topic-filter-select').value;
+
+      let html = '';
+      let visibleTopicsCount = 0;
+
+      subject.topics.forEach(topic => {
+        const filteredSubtopics = topic.subtopics.filter(sub => {
+          const matchesText = sub.title.toLowerCase().includes(searchQuery) || topic.title.toLowerCase().includes(searchQuery);
+          if (!matchesText) return false;
+
+          if (filterValue === 'pending') return !sub.done;
+          if (filterValue === 'completed') return sub.done;
+          if (filterValue === 'today') return sub.date === TODAY_STR;
+          if (filterValue === 'high') return sub.priority === 'high';
+          if (filterValue === 'medium') return sub.priority === 'medium';
+          if (filterValue === 'low') return sub.priority === 'low';
+          return true;
+        });
+
+        if ((searchQuery !== '' || filterValue !== 'all') && filteredSubtopics.length === 0) {
+          return;
+        }
+
+        visibleTopicsCount++;
+        const totalSubs = topic.subtopics.length;
+        const doneSubs = topic.subtopics.filter(s => s.done).length;
+        const isExpanded = searchQuery !== '' || filterValue !== 'all' ? true : topic.expanded;
+
+        html += `
+          <div class="transition-colors">
+            <div 
+              onclick="toggleTopicAccordion('${topic.id}')"
+              class="px-5 py-4 flex items-center justify-between cursor-pointer hover:bg-[#1E1E24]/70 transition select-none"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="text-base shrink-0">${topic.icon || '⚡'}</span>
+                <h3 class="text-xs sm:text-sm font-bold text-zinc-100 truncate">${topic.title}</h3>
+              </div>
+              <div class="flex items-center gap-3 shrink-0 ml-3">
+                <span class="text-xs font-mono font-semibold ${doneSubs === totalSubs && totalSubs > 0 ? 'text-emerald-400' : 'text-zinc-400'}">
+                  ${doneSubs}/${totalSubs}
+                </span>
+                <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-zinc-500"></i>
+              </div>
+            </div>
+
+            <div class="${isExpanded ? 'block' : 'hidden'} bg-[#0F0F11] border-t border-zinc-800/80 divide-y divide-zinc-800/60">
+              ${filteredSubtopics.length === 0 ? `
+                <div class="px-6 py-4 text-xs text-zinc-500 italic">Nenhuma demanda cadastrada neste módulo ainda.</div>
+              ` : filteredSubtopics.map(sub => renderSubtopicRow(topic.id, sub)).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      if (visibleTopicsCount === 0) {
+        html = `
+          <div class="p-10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-[#0F0F11] border border-zinc-800 text-zinc-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="folder-plus" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-semibold text-zinc-200">Nenhum módulo ou demanda cadastrada</p>
+            <p class="text-xs text-zinc-500 mt-1">Clique em <strong class="text-zinc-300">+ Novo módulo</strong> acima para criar uma categoria e adicionar suas demandas do zero.</p>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    function renderSubtopicRow(topicId, sub) {
+      const priorityColors = {
+        high: { dot: 'bg-rose-500', bg: 'bg-rose-500/10 border-rose-500/30 text-rose-400' },
+        medium: { dot: 'bg-amber-400', bg: 'bg-amber-500/10 border-amber-500/30 text-amber-300' },
+        low: { dot: 'bg-emerald-500', bg: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' }
+      };
+      const pInfo = priorityColors[sub.priority] || priorityColors.medium;
+
+      return `
+        <div class="px-5 sm:px-8 py-4 flex items-start gap-3.5 hover:bg-[#141418] transition group">
+          <div class="pt-0.5">
+            <input 
+              type="checkbox" 
+              ${sub.done ? 'checked' : ''} 
+              onchange="toggleSubtopicDone('${topicId}', '${sub.id}')"
+              class="custom-checkbox"
+              aria-label="Marcar demanda como concluída"
+            />
+          </div>
+
+          <div class="flex-1 min-w-0 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-xs sm:text-[13px] font-medium leading-snug ${sub.done ? 'line-through text-zinc-500' : 'text-zinc-200'}">
+                ${sub.title}
+              </p>
+              <button 
+                onclick="deleteSubtopic('${topicId}', '${sub.id}')" 
+                title="Excluir demanda"
+                class="opacity-70 sm:opacity-0 group-hover:opacity-100 p-1 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0 cursor-pointer"
+              >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- Linha 2: Prioridade + Etapas Técnicas (Análise, Dev/SQL, Homologação) -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative inline-flex items-center">
+                <span class="w-2 h-2 rounded-full ${pInfo.dot} absolute left-2.5 pointer-events-none"></span>
+                <select 
+                  onchange="changeSubtopicPriority('${topicId}', '${sub.id}', this.value)"
+                  class="appearance-none pl-6 pr-6 py-1 rounded-full text-[11px] font-semibold border ${pInfo.bg} bg-[#09090B] focus:outline-none cursor-pointer transition"
+                >
+                  <option value="high" class="bg-[#16161A] text-rose-400" ${sub.priority === 'high' ? 'selected' : ''}>Alta / Crítica</option>
+                  <option value="medium" class="bg-[#16161A] text-amber-300" ${sub.priority === 'medium' ? 'selected' : ''}>Média</option>
+                  <option value="low" class="bg-[#16161A] text-emerald-400" ${sub.priority === 'low' ? 'selected' : ''}>Baixa</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-3 h-3 absolute right-2 pointer-events-none opacity-60"></i>
+              </div>
+
+              <!-- Badges de Etapa -->
+              <div class="flex items-center gap-1.5">
+                <button 
+                  type="button"
+                  onclick="toggleSubtopicStage('${topicId}', '${sub.id}', 'aula')"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
+                    sub.aula 
+                      ? 'bg-zinc-100 text-zinc-950 border-zinc-100 font-bold' 
+                      : 'bg-[#09090B] text-zinc-400 border-zinc-800 hover:text-zinc-200'
+                  }"
+                >
+                  Análise
+                </button>
+
+                <button 
+                  type="button"
+                  onclick="toggleSubtopicStage('${topicId}', '${sub.id}', 'questoes')"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
+                    sub.questoes 
+                      ? 'bg-zinc-100 text-zinc-950 border-zinc-100 font-bold' 
+                      : 'bg-[#09090B] text-zinc-400 border-zinc-800 hover:text-zinc-200'
+                  }"
+                >
+                  Dev / SQL
+                </button>
+
+                <button 
+                  type="button"
+                  onclick="toggleSubtopicStage('${topicId}', '${sub.id}', 'revisao')"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
+                    sub.revisao 
+                      ? 'bg-emerald-500 text-zinc-950 border-emerald-400 font-bold' 
+                      : 'bg-[#09090B] text-zinc-400 border-zinc-800 hover:text-zinc-200'
+                  }"
+                >
+                  Homologação
+                </button>
+              </div>
+            </div>
+
+            <!-- Linha 3: Prazo / Data Planejada -->
+            <div class="pt-0.5">
+              <div class="flex items-center bg-[#09090B] hover:border-zinc-700 border border-zinc-800 rounded-xl px-3 py-1.5 w-full">
+                <input 
+                  type="date" 
+                  value="${sub.date || ''}" 
+                  onchange="changeSubtopicDate('${topicId}', '${sub.id}', this.value)"
+                  class="bg-transparent text-xs font-mono text-zinc-300 focus:outline-none w-full cursor-pointer"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. AÇÕES DO CHECKLIST
+    // =========================================================================
+    function getCurrentSubject() {
+      return appState.subjects.find(s => s.id === appState.activeSubjectId);
+    }
+
+    function toggleTopicAccordion(topicId) {
+      const subj = getCurrentSubject();
+      const topic = subj.topics.find(t => t.id === topicId);
+      if (topic) {
+        topic.expanded = !topic.expanded;
+        saveState();
+        renderAccordion(subj);
+      }
+    }
+
+    function toggleSubtopicDone(topicId, subId) {
+      const subj = getCurrentSubject();
+      const topic = subj.topics.find(t => t.id === topicId);
+      const sub = topic.subtopics.find(s => s.id === subId);
+      if (sub) {
+        sub.done = !sub.done;
+        saveState();
+        renderChecklistPage();
+        renderSidebar();
+        if (sub.done) showToast('Demanda entregue e concluída! 🚀', 'success');
+      }
+    }
+
+    function changeSubtopicPriority(topicId, subId, newPrio) {
+      const subj = getCurrentSubject();
+      const topic = subj.topics.find(t => t.id === topicId);
+      const sub = topic.subtopics.find(s => s.id === subId);
+      if (sub) {
+        sub.priority = newPrio;
+        saveState();
+        renderChecklistPage();
+      }
+    }
+
+    function changeSubtopicDate(topicId, subId, newDate) {
+      const subj = getCurrentSubject();
+      const topic = subj.topics.find(t => t.id === topicId);
+      const sub = topic.subtopics.find(s => s.id === subId);
+      if (sub) {
+        sub.date = newDate;
+        saveState();
+        showToast('Prazo atualizado!', 'info');
+      }
+    }
+
+    function toggleSubtopicStage(topicId, subId, stage) {
+      const subj = getCurrentSubject();
+      const topic = subj.topics.find(t => t.id === topicId);
+      const sub = topic.subtopics.find(s => s.id === subId);
+      if (sub) {
+        sub[stage] = !sub[stage];
+        saveState();
+        renderAccordion(subj);
+      }
+    }
+
+    function deleteSubtopic(topicId, subId) {
+      showConfirmModal(
+        'Remover demanda?',
+        'Deseja realmente excluir este item do checklist?',
+        () => {
+          const subj = getCurrentSubject();
+          const topic = subj.topics.find(t => t.id === topicId);
+          topic.subtopics = topic.subtopics.filter(s => s.id !== subId);
+          saveState();
+          renderChecklistPage();
+          renderSidebar();
+          showToast('Demanda removida.', 'warning');
+        }
+      );
+    }
+
+    document.getElementById('add-subtopic-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-subtopic-input');
+      const title = input.value.trim();
+      if (!title) return;
+
+      const subj = getCurrentSubject();
+      const targetTopicId = document.getElementById('target-topic-select').value;
+      const topic = subj.topics.find(t => t.id === targetTopicId) || subj.topics[0];
+      if (!topic) {
+        showToast('Crie um módulo primeiro clicando em "+ Novo módulo".', 'warning');
+        return;
+      }
+
+      topic.expanded = true;
+      topic.subtopics.unshift({
+        id: 'sub-' + Date.now(),
+        title: title,
+        done: false,
+        priority: 'high',
+        date: TODAY_STR,
+        aula: false,
+        questoes: false,
+        revisao: false
+      });
+
+      input.value = '';
+      saveState();
+      renderChecklistPage();
+      renderSidebar();
+      showToast(`Demanda adicionada em ${topic.title}!`, 'success');
+    });
+
+    function promptNewMainTopic() {
+      const subj = getCurrentSubject();
+      const moduleName = window.prompt(`Nome do novo módulo em ${subj.name}:`);
+      if (moduleName && moduleName.trim()) {
+        subj.topics.push({
+          id: 'mod-' + Date.now(),
+          icon: '📦',
+          title: moduleName.trim(),
+          expanded: true,
+          subtopics: []
+        });
+        saveState();
+        renderChecklistPage();
+        showToast('Novo módulo criado!', 'success');
+      }
+    }
+
+    document.getElementById('topic-search-input').addEventListener('input', () => renderAccordion(getCurrentSubject()));
+    document.getElementById('topic-filter-select').addEventListener('change', () => renderAccordion(getCurrentSubject()));
+
+    // =========================================================================
+    // 8. VISÃO GERAL (PAINEL EXECUTIVO)
+    // =========================================================================
+    function renderDashboardView() {
+      const global = getGlobalStats();
+      let highPending = 0, emDev = 0, homologadas = 0;
+
+      appState.subjects.forEach(s => {
+        s.topics.forEach(t => {
+          t.subtopics.forEach(sub => {
+            if (!sub.done && sub.priority === 'high') highPending++;
+            if (sub.questoes) emDev++;
+            if (sub.revisao) homologadas++;
+          });
+        });
+      });
+
+      document.getElementById('dashboard-kpis').innerHTML = `
+        <div class="bg-[#16161A] p-5 rounded-2xl border border-zinc-800/90">
+          <span class="text-xs font-semibold text-zinc-400">Taxa de Entrega Geral</span>
+          <div class="text-3xl font-extrabold text-white font-mono mt-1">${global.percent}%</div>
+          <p class="text-xs text-zinc-500 mt-1">${global.done} de ${global.total} demandas concluídas</p>
+        </div>
+        <div class="bg-[#16161A] p-5 rounded-2xl border border-zinc-800/90">
+          <span class="text-xs font-semibold text-zinc-400">Chamados / Críticos Abertos</span>
+          <div class="text-3xl font-extrabold text-rose-400 font-mono mt-1">${highPending}</div>
+          <p class="text-xs text-zinc-500 mt-1">itens com prioridade alta pendentes</p>
+        </div>
+        <div class="bg-[#16161A] p-5 rounded-2xl border border-zinc-800/90">
+          <span class="text-xs font-semibold text-zinc-400">Em Dev / SQL Executado</span>
+          <div class="text-3xl font-extrabold text-zinc-200 font-mono mt-1">${emDev}</div>
+          <p class="text-xs text-zinc-500 mt-1">demandas com etapa técnica marcada</p>
+        </div>
+        <div class="bg-[#16161A] p-5 rounded-2xl border border-zinc-800/90">
+          <span class="text-xs font-semibold text-zinc-400">Deep Work Acumulado</span>
+          <div class="text-3xl font-extrabold text-emerald-400 font-mono mt-1">${appState.pomodoro.minutes}m</div>
+          <p class="text-xs text-zinc-500 mt-1">${appState.pomodoro.cycles} ciclos de foco registrados</p>
+        </div>
+      `;
+
+      document.getElementById('dashboard-subjects-grid').innerHTML = appState.subjects.map(subj => {
+        const st = getSubjectStats(subj);
+        return `
+          <div onclick="appState.activeSubjectId='${subj.id}'; navigateTo('conteudos')" class="p-4 rounded-xl border border-zinc-800 hover:border-zinc-600 bg-[#09090B] hover:bg-[#0F0F11] transition cursor-pointer">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-white">${subj.name}</span>
+              <span class="text-xs font-mono font-extrabold text-zinc-200">${st.percent}%</span>
+            </div>
+            <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden mb-2.5">
+              <div class="h-full bg-white rounded-full" style="width: ${st.percent}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] font-mono text-zinc-400">
+              <span>${st.done}/${st.total} entregues</span>
+              <span class="text-rose-400">🔴 ${st.pendingHigh} críticas</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. ROTINA DIÁRIA (HOJE)
+    // =========================================================================
+    function renderTodayView() {
+      const list = document.getElementById('daily-tasks-list');
+      list.innerHTML = appState.dailyTasks.length === 0
+        ? `<li class="text-xs text-zinc-500 italic py-4 text-center">Nenhuma tarefa diária cadastrada ainda.</li>`
+        : appState.dailyTasks.map(task => `
+        <li class="flex items-center justify-between p-3 rounded-xl bg-[#09090B] border border-zinc-800/80 hover:border-zinc-700 transition">
+          <label class="flex items-center gap-3 cursor-pointer flex-1">
+            <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleDailyTask('${task.id}')" class="custom-checkbox">
+            <span class="text-xs sm:text-sm font-medium ${task.done ? 'line-through text-zinc-500' : 'text-zinc-200'}">${task.text}</span>
+          </label>
+          <button onclick="deleteDailyTask('${task.id}')" class="text-zinc-500 hover:text-rose-400 p-1 cursor-pointer">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </li>
+      `).join('');
+
+      // Scratchpad
+      const scratchpad = document.getElementById('daily-scratchpad');
+      scratchpad.value = appState.scratchpad || '';
+
+      // Fila crítica ou agendada para hoje
+      const priorityItems = [];
+      appState.subjects.forEach(s => {
+        s.topics.forEach(t => {
+          t.subtopics.forEach(sub => {
+            if (!sub.done && (sub.priority === 'high' || sub.date === TODAY_STR)) {
+              priorityItems.push({ subjectName: s.name, subjectId: s.id, topicTitle: t.title, sub });
+            }
+          });
+        });
+      });
+
+      const prioContainer = document.getElementById('today-priority-subtopics');
+      if (priorityItems.length === 0) {
+        prioContainer.innerHTML = `<p class="text-xs text-zinc-500 py-4">Nenhuma demanda crítica pendente para hoje!</p>`;
+      } else {
+        prioContainer.innerHTML = priorityItems.slice(0, 8).map(item => `
+          <div class="py-3 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <span class="text-[10px] font-mono font-bold text-zinc-400 uppercase block truncate">${item.subjectName}</span>
+              <p class="text-xs font-medium text-zinc-200 mt-0.5 leading-snug">${item.sub.title}</p>
+            </div>
+            <button onclick="appState.activeSubjectId='${item.subjectId}'; navigateTo('conteudos')" class="px-2.5 py-1.5 rounded-lg bg-[#09090B] hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-[11px] font-semibold shrink-0 transition cursor-pointer">
+              Abrir
+            </button>
+          </div>
+        `).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    document.getElementById('daily-scratchpad').addEventListener('input', function(e) {
+      appState.scratchpad = e.target.value;
+      saveState();
+    });
+
+    document.getElementById('daily-task-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const input = document.getElementById('daily-task-input');
+      if (!input.value.trim()) return;
+      appState.dailyTasks.unshift({
+        id: 'dt-' + Date.now(),
+        text: input.value.trim(),
+        done: false
+      });
+      input.value = '';
+      saveState();
+      renderTodayView();
+    });
+
+    function toggleDailyTask(id) {
+      const t = appState.dailyTasks.find(x => x.id === id);
+      if (t) {
+        t.done = !t.done;
+        saveState();
+        renderTodayView();
+      }
+    }
+
+    function deleteDailyTask(id) {
+      appState.dailyTasks = appState.dailyTasks.filter(x => x.id !== id);
+      saveState();
+      renderTodayView();
+    }
+
+    function resetDailyChecklist() {
+      appState.dailyTasks.forEach(t => t.done = false);
+      saveState();
+      renderTodayView();
+      showToast('Checklist diário reiniciado para um novo dia!', 'info');
+    }
+
+    // =========================================================================
+    // 10. PLANEJAMENTO SEMANAL
+    // =========================================================================
+    const WEEK_DAYS = [
+      { key: 'segunda', label: 'Segunda-feira', badge: 'Sprint Start' },
+      { key: 'terca', label: 'Terça-feira', badge: 'Dev & BD' },
+      { key: 'quarta', label: 'Quarta-feira', badge: 'Automações' },
+      { key: 'quinta', label: 'Quinta-feira', badge: 'Homologação' },
+      { key: 'sexta', label: 'Sexta-feira', badge: 'Deploy / Fechamento' },
+      { key: 'fimdesemana', label: 'Fim de Semana / Pessoal', badge: 'Off / Plantão' }
+    ];
+
+    function renderWeeklyView() {
+      const board = document.getElementById('weekly-board');
+      board.innerHTML = WEEK_DAYS.map(day => {
+        const items = appState.weeklyPlan[day.key] || [];
+        return `
+          <div class="bg-[#16161A] rounded-2xl p-5 border border-zinc-800/90 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-zinc-800/90">
+                <h3 class="font-bold text-sm text-white">${day.label}</h3>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#09090B] border border-zinc-800 text-zinc-300">${day.badge}</span>
+              </div>
+
+              <ul class="space-y-2 mb-4">
+                ${items.length === 0 ? `<li class="text-xs text-zinc-600 italic py-2">Nenhuma tarefa planejada</li>` : items.map(item => `
+                  <li class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-[#09090B] border border-zinc-800/80 group">
+                    <label class="flex items-start gap-2.5 cursor-pointer flex-1">
+                      <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleWeeklyItem('${day.key}', '${item.id}')" class="custom-checkbox mt-0.5">
+                      <div>
+                        <p class="text-xs font-medium leading-snug ${item.done ? 'line-through text-zinc-500' : 'text-zinc-200'}">${item.text}</p>
+                        <span class="inline-block mt-1 text-[10px] font-mono text-zinc-400">${item.tag}</span>
+                      </div>
+                    </label>
+                    <button onclick="deleteWeeklyItem('${day.key}', '${item.id}')" class="opacity-60 group-hover:opacity-100 text-zinc-500 hover:text-rose-400 p-0.5 cursor-pointer">
+                      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <form onsubmit="addWeeklyItem(event, '${day.key}')" class="flex gap-1.5 pt-2 border-t border-zinc-800/70">
+              <input type="text" placeholder="+ Nova tarefa..." required class="flex-1 bg-[#09090B] border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500">
+              <select class="bg-[#09090B] border border-zinc-800 rounded-lg px-2 py-1.5 text-[11px] text-zinc-400 focus:outline-none">
+                <option value="Sankhya">Sankhya</option>
+                <option value="Banco de Dados">BD</option>
+                <option value="Bitrix24">Bitrix</option>
+                <option value="Chamados">Chamado</option>
+                <option value="Pessoal">Pessoal</option>
+              </select>
+              <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-xs transition cursor-pointer">+</button>
+            </form>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function addWeeklyItem(e, dayKey) {
+      e.preventDefault();
+      const form = e.target;
+      const input = form.querySelector('input');
+      const select = form.querySelector('select');
+      if (!input.value.trim()) return;
+
+      if (!appState.weeklyPlan[dayKey]) appState.weeklyPlan[dayKey] = [];
+      appState.weeklyPlan[dayKey].push({
+        id: 'wk-' + Date.now(),
+        text: input.value.trim(),
+        tag: select.value,
+        done: false
+      });
+
+      saveState();
+      renderWeeklyView();
+    }
+
+    function toggleWeeklyItem(dayKey, id) {
+      const item = appState.weeklyPlan[dayKey].find(x => x.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveState();
+        renderWeeklyView();
+      }
+    }
+
+    function deleteWeeklyItem(dayKey, id) {
+      appState.weeklyPlan[dayKey] = appState.weeklyPlan[dayKey].filter(x => x.id !== id);
+      saveState();
+      renderWeeklyView();
+    }
+
+    function clearCompletedWeekly() {
+      Object.keys(appState.weeklyPlan).forEach(k => {
+        appState.weeklyPlan[k] = appState.weeklyPlan[k].filter(x => !x.done);
+      });
+      saveState();
+      renderWeeklyView();
+      showToast('Tarefas concluídas da semana arquivadas!', 'info');
+    }
+
+    // =========================================================================
+    // 11. CRONÔMETRO POMODORO
+    // =========================================================================
+    let timerInterval = null;
+    let timerMode = 'focus';
+    let secondsRemaining = 25 * 60;
+    let isTimerRunning = false;
+
+    const TIMER_MODES = { focus: 25 * 60, short: 5 * 60, long: 15 * 60 };
+
+    function setTimerMode(mode) {
+      pauseTimer();
+      timerMode = mode;
+      secondsRemaining = TIMER_MODES[mode];
+      
+      ['focus', 'short', 'long'].forEach(m => {
+        const btn = document.getElementById(`btn-mode-${m}`);
+        btn.className = m === mode
+          ? 'px-4 py-2 rounded-xl text-xs font-bold bg-white text-zinc-950 transition cursor-pointer'
+          : 'px-4 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition cursor-pointer';
+      });
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      isTimerRunning ? pauseTimer() : startTimer();
+    }
+
+    function startTimer() {
+      isTimerRunning = true;
+      document.getElementById('timer-status-label').textContent = timerMode === 'focus' ? 'Deep Work em execução...' : 'Pausa ativa...';
+      updateTimerButton(true);
+
+      timerInterval = setInterval(() => {
+        if (secondsRemaining > 0) {
+          secondsRemaining--;
+          updateTimerUI();
+        } else {
+          pauseTimer();
+          if (timerMode === 'focus') {
+            appState.pomodoro.cycles += 1;
+            appState.pomodoro.minutes += 25;
+            saveState();
+            showToast('⏰ Ciclo de Deep Work concluído! +25 min.', 'success');
+          } else {
+            showToast('⏰ Pausa encerrada! De volta ao terminal.', 'info');
+          }
+          secondsRemaining = TIMER_MODES[timerMode];
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      isTimerRunning = false;
+      clearInterval(timerInterval);
+      document.getElementById('timer-status-label').textContent = 'Pausado';
+      updateTimerButton(false);
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      secondsRemaining = TIMER_MODES[timerMode];
+      document.getElementById('timer-status-label').textContent = 'Pronto para iniciar';
+      updateTimerUI();
+    }
+
+    function updateTimerButton(running) {
+      const btn = document.getElementById('timer-toggle-btn');
+      btn.innerHTML = running 
+        ? `<i data-lucide="pause" class="w-4 h-4"></i><span>Pausar</span>`
+        : `<i data-lucide="play" class="w-4 h-4"></i><span>Iniciar Foco</span>`;
+      lucide.createIcons();
+    }
+
+    function updateTimerUI() {
+      const mins = Math.floor(secondsRemaining / 60).toString().padStart(2, '0');
+      const secs = (secondsRemaining % 60).toString().padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+      document.getElementById('pomodoro-cycles').textContent = appState.pomodoro.cycles;
+      document.getElementById('pomodoro-minutes').textContent = `${appState.pomodoro.minutes} min`;
+    }
+
+    // =========================================================================
+    // 12. BASE DE SCRIPTS & QUERIES SQL
+    // =========================================================================
+    function renderScriptsView() {
+      const list = document.getElementById('scripts-list');
+      if (appState.scripts.length === 0) {
+        list.innerHTML = `
+          <div class="lg:col-span-2 bg-[#16161A] rounded-2xl p-10 border border-zinc-800/90 text-center">
+            <p class="text-sm font-semibold text-zinc-200">Nenhum script ou query SQL salva</p>
+            <p class="text-xs text-zinc-500 mt-1">Use o formulário acima para cadastrar suas consultas do Sankhya, SQL Server ou payloads do Bitrix24.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+      list.innerHTML = appState.scripts.map((sc, idx) => `
+        <div class="bg-[#16161A] rounded-2xl p-5 border border-zinc-800/90 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <span class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#09090B] text-zinc-300 border border-zinc-800">${sc.tag}</span>
+                <h3 class="text-sm font-bold text-white mt-2">${sc.title}</h3>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="copyScriptByIndex(${idx})" class="px-2.5 py-1.5 rounded-lg bg-[#09090B] hover:bg-white text-zinc-300 hover:text-zinc-950 border border-zinc-800 text-xs font-semibold flex items-center gap-1 transition cursor-pointer" title="Copiar código">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Copiar</span>
+                </button>
+                <button onclick="deleteScript('${sc.id}')" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer" title="Excluir">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+            <pre class="bg-[#09090B] border border-zinc-800/90 rounded-xl p-3.5 text-xs font-mono text-zinc-200 overflow-x-auto leading-relaxed"><code>${escapeHTML(sc.code)}</code></pre>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+
+    function copyScriptByIndex(idx) {
+      if (appState.scripts[idx]) {
+        copyTextToClipboard(appState.scripts[idx].code);
+      }
+    }
+
+    function deleteScript(id) {
+      appState.scripts = appState.scripts.filter(s => s.id !== id);
+      saveState();
+      renderScriptsView();
+      showToast('Snippet removido.', 'warning');
+    }
+
+    document.getElementById('script-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const title = document.getElementById('script-title').value.trim();
+      const tag = document.getElementById('script-tag').value;
+      const code = document.getElementById('script-code').value.trim();
+      if (!title || !code) return;
+
+      appState.scripts.unshift({ id: 'sc-' + Date.now(), title, tag, code });
+      document.getElementById('script-title').value = '';
+      document.getElementById('script-code').value = '';
+      saveState();
+      renderScriptsView();
+      showToast('Script salvo na base de conhecimento!', 'success');
+    });
+
+    // =========================================================================
+    // 13. INCIDENTES & METAS PESSOAIS
+    // =========================================================================
+    const EXTRA_CONFIG = {
+      incidentes: {
+        badge: 'Post-Mortem & Troubleshooting',
+        title: 'INCIDENTES & POST-MORTEM',
+        sub: 'Histórico de falhas críticas, causa raiz e correções aplicadas no Sankhya, BD e Bitrix.'
+      },
+      metas: {
+        badge: 'Desenvolvimento & Vida Pessoal',
+        title: 'METAS & ACOMPANHAMENTO PESSOAL',
+        sub: 'Acompanhe certificações, objetivos financeiros, saúde e projetos paralelos.'
+      }
+    };
+
+    function renderExtraView(type) {
+      const cfg = EXTRA_CONFIG[type] || EXTRA_CONFIG.incidentes;
+      document.getElementById('extra-view-badge').textContent = cfg.badge;
+      document.getElementById('extra-view-title').textContent = cfg.title;
+      document.getElementById('extra-view-subtitle').textContent = cfg.sub;
+
+      const records = appState.extraRecords[type] || [];
+      const container = document.getElementById('extra-notes-list');
+
+      if (records.length === 0) {
+        container.innerHTML = `<p class="text-xs text-zinc-500 py-6 text-center">Nenhum registro cadastrado ainda.</p>`;
+        return;
+      }
+
+      container.innerHTML = records.map(rec => `
+        <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-[#09090B] text-zinc-200 border border-zinc-800 font-mono font-bold text-[11px]">${rec.tag}</span>
+              <span class="text-[11px] font-mono text-zinc-500">${rec.date}</span>
+            </div>
+            <p class="text-sm font-bold text-white">${rec.title}</p>
+            <p class="text-xs text-zinc-400 leading-relaxed">${rec.solution}</p>
+          </div>
+          <button onclick="deleteExtraRecord('${type}', '${rec.id}')" class="self-end sm:self-center text-zinc-500 hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-500/10 transition cursor-pointer">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    document.getElementById('extra-note-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const type = appState.activePage;
+      const titleInput = document.getElementById('extra-note-title');
+      const solInput = document.getElementById('extra-note-solution');
+      const tagInput = document.getElementById('extra-note-tag');
+
+      if (!appState.extraRecords[type]) appState.extraRecords[type] = [];
+      appState.extraRecords[type].unshift({
+        id: 'rec-' + Date.now(),
+        title: titleInput.value.trim(),
+        solution: solInput.value.trim(),
+        tag: tagInput.value.trim(),
+        date: TODAY_STR
+      });
+
+      titleInput.value = '';
+      solInput.value = '';
+      tagInput.value = '';
+      saveState();
+      renderExtraView(type);
+      showToast('Registro salvo com sucesso!', 'success');
+    });
+
+    function deleteExtraRecord(type, id) {
+      appState.extraRecords[type] = appState.extraRecords[type].filter(r => r.id !== id);
+      saveState();
+      renderExtraView(type);
+    }
+
+    // =========================================================================
+    // 14. EVENTOS MOBILE E INICIALIZAÇÃO
+    // =========================================================================
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.remove('hidden');
+    });
+
+    const closeSidebar = () => {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.add('hidden');
+    };
+
+    document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
+    document.getElementById('sidebar-backdrop').addEventListener('click', closeSidebar);
+    document.getElementById('sidebar-search').addEventListener('input', (e) => renderSidebar(e.target.value));
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateDynamicGreeting();
+      navigateTo(appState.activePage || 'conteudos');
+    });
+  </script>
+</body>
+</html>
